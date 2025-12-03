@@ -1,35 +1,27 @@
-import { Tabs } from 'expo-router';
 import React from 'react';
+import { Stack } from 'expo-router'; // IMPORTANT: Using Stack, not Tabs
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+const COLORS = {
+  background: '#F0F4F8', 
+};
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+// This layout enforces a Stack structure for all main features, eliminating the tab bar.
+export default function LayoutStack() {
   return (
-    <Tabs
+    <Stack
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
-    </Tabs>
+        headerShown: false, // We use custom headers on each screen for full control
+        contentStyle: {
+            backgroundColor: COLORS.background 
+        }
+      }}
+    >
+      {/* These screens are now navigated using router.push() and share the same stack */}
+      <Stack.Screen name="index" options={{ title: 'Home' }} />
+      <Stack.Screen name="music" options={{ title: 'Music Therapy' }} />
+      <Stack.Screen name="timer" options={{ title: 'Focus Timer' }} />
+      <Stack.Screen name="notes" options={{ title: 'Journal' }} />
+      <Stack.Screen name="mood-tracker" options={{ title: 'Mood Tracker' }} />
+    </Stack>
   );
 }

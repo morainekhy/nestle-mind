@@ -1,24 +1,17 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { Stack } from "expo-router";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
-
+// This is the top-level layout, defining a stack for the entire application.
+// This structure ensures all screens are part of a sequential stack flow.
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <Stack>
+      {/* 1. The main feature group (Home, Timer, Music, etc.) */}
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      
+      {/* 2. Modal screens, which slide up over the main stack */}
+      <Stack.Screen name="settings" options={{ presentation: 'modal', headerShown: false }} />
+      <Stack.Screen name="notifications" options={{ presentation: 'modal', headerShown: false }} />
+      <Stack.Screen name="users" options={{ presentation: 'modal', headerShown: false }} />
+    </Stack>
   );
 }

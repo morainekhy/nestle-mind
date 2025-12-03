@@ -1,98 +1,251 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router'; 
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+// Universal Color Palette
+const COLORS = {
+  background: '#F0F4F8', 
+  primary: '#6295E2',    
+  text: '#2D3748',       
+  white: '#FFFFFF',      
+  card: '#E1EBF5',       
+  shadow: '#B0C0D0',     
+  secondaryText: '#718096', 
+  accent: '#A0BCEB', 
+};
+
+// Calculate screen dimensions
+const screenWidth = Dimensions.get('window').width;
+const itemMargin = 20; // Used for container padding
+
+// --- 1. QUOTE SCROLLER DIMENSIONS ---
+const quoteCardWidth = screenWidth * 0.8; // 80% of screen width for card
+const quoteCardGap = 15;
+
+// --- 2. FEATURE GRID DIMENSIONS ---
+const numColumns = 2;
+const gridCardWidth = (screenWidth - (itemMargin * (numColumns + 1))) / numColumns;
+
+
+// --- Data: Motivational Quotes ---
+const MOTIVATIONAL_QUOTES = [
+  { id: '1', quote: "The best way to get started is to quit talking and begin doing.", author: "Walt Disney" },
+  { id: '2', quote: "The mind is everything. What you think you become.", author: "Buddha" },
+  { id: '3', quote: "You miss 100% of the shots you don't take.", author: "Wayne Gretzky" },
+  { id: '4', quote: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+  { id: '5', quote: "Strive not to be a success, but rather to be of value.", author: "Albert Einstein" },
+  { id: '6', quote: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+];
+
+// --- Data: Feature Tiles (for the grid) ---
+const FEATURE_TILES = [
+  { id: '1', title: 'Focus Timer', subtitle: 'Start productive sessions', icon: 'timer-outline', target: '/timer' },
+  { id: '2', title: 'Music Therapy', subtitle: 'Curated calming sounds', icon: 'musical-notes-outline', target: '/music' },
+  { id: '3', title: 'Daily Journal', subtitle: 'Capture thoughts & feelings', icon: 'journal-outline', target: '/notes' },
+  { id: '4', title: 'Mood Tracker', subtitle: 'Understand your emotions', icon: 'happy-outline', target: '/mood-tracker' },
+];
+
+
+// --- Quote Card Component (For the Top Scroller) ---
+interface QuoteCardProps {
+    quote: typeof MOTIVATIONAL_QUOTES[0];
+}
+
+const QuoteCard: React.FC<QuoteCardProps> = ({ quote }) => (
+    <View 
+        style={[styles.quoteCard, { width: quoteCardWidth }]}
+    >
+        <Ionicons name="bulb-outline" size={24} color={COLORS.primary} style={styles.quoteIcon} />
+        <Text style={styles.quoteText}>{quote.quote}</Text>
+        <Text style={styles.quoteAuthor}>— {quote.author}</Text>
+    </View>
+);
+
+// --- Feature Tile Component (For the Bottom Grid) ---
+interface FeatureTileProps {
+    item: typeof FEATURE_TILES[0];
+}
+
+const FeatureTile: React.FC<FeatureTileProps> = ({ item }) => (
+    <TouchableOpacity 
+        style={[styles.featureCard, { width: gridCardWidth }]}
+        onPress={() => router.push(item.target as any)}
+    >
+        <Ionicons name={item.icon as any} size={45} color={COLORS.primary} />
+        <Text style={styles.cardTitle}>{item.title}</Text>
+        <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
+    </TouchableOpacity>
+);
+
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
+  
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <ScrollView style={styles.scrollContainer}>
+        <View style={[styles.container, { paddingTop: insets.top + 20 }]}>
+            
+            {/* --- Top Bar: Greeting & Modal Buttons --- */}
+            <View style={styles.topBar}>
+                <Text style={styles.headerText}>Nestle Mind</Text>
+                <View style={styles.iconRow}>
+                    <TouchableOpacity 
+                        style={styles.iconButton} 
+                        onPress={() => router.push('/notifications' as any)} 
+                    >
+                        <Ionicons name="notifications-outline" size={26} color={COLORS.text} />
+                    </TouchableOpacity>
+                    <TouchableOpacity 
+                        style={styles.iconButton} 
+                        onPress={() => router.push('/users' as any)} 
+                    >
+                        <Ionicons name="person-circle-outline" size={28} color={COLORS.text} />
+                    </TouchableOpacity>
+                    <TouchableOpacity 
+                        style={styles.iconButton} 
+                        onPress={() => router.push('/settings' as any)} 
+                    >
+                        <Ionicons name="settings-outline" size={26} color={COLORS.text} />
+                    </TouchableOpacity>
+                </View>
+            </View>
+            
+            {/* --- DAILY INSPIRATION: Replaces Quick Start Card --- */}
+            <Text style={styles.sectionHeaderSmall}>Daily Inspiration</Text>
+            
+            <ScrollView 
+                horizontal={true}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.quoteScroller}
+                snapToInterval={quoteCardWidth + quoteCardGap} 
+                decelerationRate="fast" 
+            >
+                {MOTIVATIONAL_QUOTES.map((quote) => (
+                    <QuoteCard key={quote.id} quote={quote} />
+                ))}
+            </ScrollView>
+            
+            {/* --- FEATURE GRID: Explore Tools (Restored) --- */}
+            <Text style={styles.sectionHeader}>Explore Tools</Text>
+            
+            <View style={styles.featureGrid}>
+                {FEATURE_TILES.map((item) => (
+                    <FeatureTile key={item.id} item={item} />
+                ))}
+            </View>
+        
+        </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  scrollContainer: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  container: {
+    paddingHorizontal: itemMargin,
+  },
+  
+  // --- Top Bar ---
+  topBar: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
+    marginBottom: 30,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  headerText: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: COLORS.text,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  iconRow: {
+      flexDirection: 'row',
+      gap: 5,
+  },
+  iconButton: {
+    padding: 5,
+  },
+  
+  // --- Quote Scroller (New Top Section) ---
+  sectionHeaderSmall: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 10,
+    paddingHorizontal: 0, 
+  },
+  quoteScroller: {
+    paddingRight: itemMargin, 
+    marginBottom: 40,
+  },
+  quoteCard: {
+    height: 160, 
+    backgroundColor: COLORS.white,
+    borderRadius: 15,
+    padding: 20,
+    marginRight: quoteCardGap,
+    justifyContent: 'space-between',
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 3,
+  },
+  quoteIcon: {
+      alignSelf: 'flex-start',
+      opacity: 0.7,
+      marginBottom: 5,
+  },
+  quoteText: {
+    fontSize: 16,
+    fontStyle: 'italic',
+    color: COLORS.text,
+    lineHeight: 24,
+  },
+  quoteAuthor: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.primary,
+    textAlign: 'right',
+  },
+
+  // --- Feature Grid (Restored Bottom Section) ---
+  sectionHeader: {
+    fontSize: 22,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 15,
+  },
+  featureGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    paddingBottom: 40,
+  },
+  featureCard: {
+    height: gridCardWidth, 
+    backgroundColor: COLORS.white,
+    borderRadius: 15,
+    padding: 20,
+    marginBottom: itemMargin,
+    justifyContent: 'space-between',
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 3,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.text,
+  },
+  cardSubtitle: {
+    fontSize: 12,
+    color: COLORS.secondaryText,
   },
 });
